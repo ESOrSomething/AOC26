@@ -9,8 +9,12 @@ import java.util.regex.*;
 
 public class StudentCode {
     public static void main(String[] args) {
-        String[] lines = readStringsFromFile("src/main/java/sample.txt");
+        // String[] lines = readStringsFromFile("src/main/java/sample.txt");
         // System.out.println(partA(lines));
+        String[] lines = """
+        Seed: cnksbfmp
+Password start: 1315
+Password length: 16""".split("\n");
         partA(lines);
         partB(lines);
     }
@@ -34,16 +38,13 @@ public class StudentCode {
 
     public static void partB(String[] lines) {
         String seed = lines[0].split(": ")[1];
-        long start = (long) (Integer.parseInt(lines[1].split(": ")[1]));
+        long start = (long) (Integer.parseInt(lines[1].split(": ")[1])) + 100000000000000L;
         int len = Integer.parseInt(lines[2].split(": ")[1]);
 
-        workBackwards(9, 0);
-        workBackwards(5, 0);
-        workBackwards(3,0);
         System.out.println();
-        workBackwards(13,3);
-        workBackwards(12,3);
-        workBackwards(4,3);
+        
+        System.out.println("ABCDACBADCBCADDABCA");
+        workBackwards(5L, 4);
 
         int i = 1;
         long chars = (long) seed.length();
@@ -51,32 +52,21 @@ public class StudentCode {
         int initialPlaced = seed.length();
 
         String password = "";
-    
-
-        while (seed.length() < 20) {
-            String toAdd = new StringBuilder(seed.substring(i - 1, 2 * i - 1)).reverse().toString();
-            seed = seed + toAdd;
-            i++;
-            // System.out.println(seed);
-        }
 
         System.out.println("BUILT STRING");
 
         for (int j = 0; j < len; j++) {
-            int character = j + (int) start;
+            long character = (long) j + start;
             while (character > seed.length()) {
-                System.out.println("INITIAL PLACED: " + initialPlaced);
-                character = workBackwards(character, initialPlaced);
-                System.out.println();
+                // System.out.println("INITIAL PLACED: " + initialPlaced);
+                character = workBackwards((long) character, initialPlaced);
+                // System.out.println();
             }
-            System.out.println("CHARACTER " + character);
-            password = password + seed.substring(character - 1, character);
+            // System.out.println("CHARACTER " + character);
+            password = password + seed.substring((int) character - 1, (int) character);
         }
         System.out.println("PASSWORD");
         System.out.println(password);
-
-        System.out.println(i);
-        System.out.println(chars);
 
         // System.out.println(seed.length());
         // String result = seed.substring(start - 1, start - 1 + len);
@@ -84,19 +74,20 @@ public class StudentCode {
 
     }
 
-    public static int workBackwards(int x, int initialPlaced) {
+    public static long workBackwards(long x, int initialPlaced) {
         int groupNum = (int) Math.ceil((Math.sqrt(1 + 8 * (x - initialPlaced)) - 1) / 2);
-        System.out.println("Group " + groupNum);
-        int groupStartingPosition = ((groupNum - 1) * (groupNum) / 2) + initialPlaced;
-        int groupLength = ((groupNum) * (groupNum + 1) / 2);
-        int positionInGroup = x - groupStartingPosition;
-        System.out.println(groupStartingPosition);
-        System.out.println(positionInGroup);
-        int nextPosition = x - groupLength + 2 * (groupNum - positionInGroup) + 1;
+        // System.out.println("Group " + groupNum);
+        long groupStartingPosition = (long) ((groupNum - 1) * (groupNum) / 2) + initialPlaced;
+        long groupLength = (long) ((groupNum) * (groupNum + 1) / 2);
+        long endOfGroup = (long) ((groupNum) * (groupNum + 1) / 2) + initialPlaced;
+        int positionInGroup = (int) (endOfGroup - x);
+        // System.out.println(groupStartingPosition);
+        // System.out.println(positionInGroup);
+        long nextPosition = (long) groupNum + (positionInGroup);
         // if (nextPosition >= groupStartingPosition) {
         //     nextPosition = x - initialPlaced;
         // }
-        System.out.println(nextPosition);
+        // System.out.println(nextPosition);
         return nextPosition;
     }
 
