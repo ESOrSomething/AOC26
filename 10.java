@@ -213,6 +213,7 @@ public class StudentCode {
             for (int r = 0; r < prison.length; r++) {
                 for (int c = 0; c < prison[r].length; c++) {
                     if (prison[r][c] == '@') {
+                        startPositions[i] = new int[] {r, c};
                         if (prison[r-1][c] != '#') {
                             upDownLeftRightSums[0] = upDownLeftRightSums[0] + checkDistance(prison, new int[] {r-1, c});
                             // up
