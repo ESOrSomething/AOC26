@@ -10,11 +10,11 @@ import java.util.regex.*;
 
 public class StudentCode {
     public static void main(String[] args) {
-        String[] lines = readStringsFromFile("src/main/java/input.txt");
-        char[][] matrix = readCharsFromFileInto2DArray("src/main/java/input.txt");
+        String[] lines = readStringsFromFile("input.txt");
+        char[][] matrix = readCharsFromFileInto2DArray("input.txt");
         // System.out.println(partA(lines));
         partA(lines, matrix);
-        // partB(lines);
+        partB(lines, matrix);
     }
 
     public static void partA(String[] lines, char[][] matrix) {
@@ -127,14 +127,66 @@ public class StudentCode {
         System.out.println(result);
     }
 
-    public static void partB(char[][] matrix) {
-        for (char[] row : matrix) {
-            String myString = "";
-            for (char col : row) {
-                myString = myString + col;
+    public static void partB(String[] lines, char[][] matrix) {
+        ArrayList<Integer> horizontalSplits = new ArrayList<>();
+        horizontalSplits.add(-1);
+
+        for (int r = 0; r < matrix.length; r++) {
+            if (lines[r].equals("")) {
+                horizontalSplits.add(r);
             }
-            System.out.println(myString);
         }
+
+        horizontalSplits.add(matrix.length);
+
+        // for (int r = 0; r < matrix.length; r++) {
+        //     for (int c = 0; c < matrix[r].length; c++) {
+        //         if (matrix[r][c] == '@')
+
+        long result = 1;
+
+        for (int i = 0; i < horizontalSplits.size() - 1; i++) {
+            ArrayList<Integer> verticalSplits = new ArrayList<>();
+            char[][] toLookAt = Arrays.copyOfRange(matrix, horizontalSplits.get(i) + 1, horizontalSplits.get(i+1));
+            for (int c = 0; c < toLookAt[0].length; c++) {
+                int count = 0;
+                for (int r = 0; r < toLookAt.length; r++) {
+                    if (toLookAt[r][c] == '#') {
+                        count++;
+                    }
+                }
+                if (count == toLookAt.length) {
+                    verticalSplits.add(c);
+                }
+            }
+
+            ArrayList<char[][]> prisons = new ArrayList<char[][]>();
+
+            for (int prisonIndex = 0; prisonIndex < verticalSplits.size() - 1; prisonIndex++) {
+                char[][] focus = new char[toLookAt.length][verticalSplits.get(prisonIndex+1) - verticalSplits.get(prisonIndex) + 1];
+                for (int j = 0; j < focus.length; j++) {
+                    // System.out.println("COPYING FROM RANGE " + verticalSplits.get(prisonIndex) + "TO " + (verticalSplits.get(prisonIndex + 1) + 1));
+                    char[] test = Arrays.copyOfRange(toLookAt[j], verticalSplits.get(prisonIndex), verticalSplits.get(prisonIndex + 1) + 1);
+                    focus[j] = test;
+                }   
+                prisons.add(focus);
+            }
+            int[][][] everyPositionEver = new int[prisons.size()][prisons.get(0).length][prisons.get(0)[0].length];
+            for (int prisonIndex = 0; prisonIndex < prisons.size(); prisonIndex++) {
+                char[][] prison = prisons.get(prisonIndex);
+                for (int r = 0; r < prison.length; r++) {
+                    for (int c = 0; c < prison[0].length; c++) {
+                        System.out.println(prison[r][c]);
+                        if (".@S".indexOf(prison[r][c]) != -1) {
+                            everyPositionEver[prisonIndex][r][c] = checkDistance(prison, new int[] {r, c});
+                        }
+                    }
+                }
+            }
+            
+        }
+
+        System.out.println(result);
     }
 
     public static void printMatrix(char[][] matrix) {
@@ -145,6 +197,109 @@ public class StudentCode {
             }
             System.out.println(myString);
         }
+    }
+
+    public static void doMove(ArrayList<char[][]> prisonsOld, String move) {
+        ArrayList<char[][]> prisons = new ArrayList<>();
+        for (char[][] prison : prisonsOld) {
+            prisons.add(prison);
+        }
+        int[][] startPositions = new int[prisons.size()][2];
+        int[] target = new int[2];
+        int[][][] everyPositionEver = new int[prisons.size()][prisons.get(0).length][prisons.get(0)[0].length];
+        int[] upDownLeftRightSums = new int[4];
+        for (int i = 0; i < prisons.size(); i++) {
+            char[][] prison = prisons.get(i);
+            for (int r = 0; r < prison.length; r++) {
+                for (int c = 0; c < prison[r].length; c++) {
+                    if (prison[r][c] == '@') {
+                        if (prison[r-1][c] != '#') {
+                            upDownLeftRightSums[0] = upDownLeftRightSums[0] + checkDistance(prison, new int[] {r-1, c});
+                            // up
+                        } else {
+                            upDownLeftRightSums[0] = upDownLeftRightSums[0] + checkDistance(prison, new int[] {r, c});
+                        }
+                        if (prison[r+1][c] != '#') {
+                            upDownLeftRightSums[0] = upDownLeftRightSums[0] + checkDistance(prison, new int[] {r+1, c});
+                            // down
+                        } else {
+                            upDownLeftRightSums[0] = upDownLeftRightSums[0] + checkDistance(prison, new int[] {r, c});
+                        }
+                        if (prison[r][c-1] != '#') {
+                            upDownLeftRightSums[0] = upDownLeftRightSums[0] + checkDistance(prison, new int[] {r, c-1});
+                            // left
+                        } else {
+                            upDownLeftRightSums[0] = upDownLeftRightSums[0] + checkDistance(prison, new int[] {r, c});
+                        }
+                        if (prison[r][c+1] != '#') {
+                            upDownLeftRightSums[0] = upDownLeftRightSums[0] + checkDistance(prison, new int[] {r, c});
+                            // right
+                        } else {
+                            upDownLeftRightSums[0] = upDownLeftRightSums[0] + checkDistance(prison, new int[] {r, c+1});
+                        }
+                    }
+                }
+            }
+        }
+
+        System.out.println();
+    }
+
+    public static int checkDistance(char[][] prisonOld, int[] start) {
+        
+        char[][] prison = new char[prisonOld.length][prisonOld[0].length];
+        
+        for (int r = 0; r < prison.length; r++) {
+            for (int c = 0; c < prison[r].length; c++) {
+                prison[r][c] = prisonOld[r][c];
+                if (prison[r][c] == '@') {
+                    prison[r][c] = '.';
+                }
+                if (start[0] == r && start[1] == c) {
+                    prison[r][c] = '@';
+                }
+            }
+        }
+        while (true) {
+            int updated = 0;
+            for (int r = 0; r < prison.length; r++) {
+                for (int c = 0; c < prison[r].length; c++) {
+                    if (prison[r][c] == '.') {
+                        int invalidMoves = 0;
+                        if (prison[r-1][c] == '#') {
+                            invalidMoves++;
+                        }
+                        if (prison[r+1][c] == '#') {
+                            invalidMoves++;
+                        }
+                        if (prison[r][c-1] == '#') {
+                            invalidMoves++;
+                        }
+                        if (prison[r][c+1] == '#') {
+                            invalidMoves++;
+                        }
+                        if (invalidMoves == 3) {
+                            prison[r][c] = '#';
+                            updated++;
+                        }
+                    }
+                }
+            }
+            if (updated == 0) {
+                break;
+            }
+        }
+        System.out.println("flood fill done");
+        int moves = 0;
+        for (int r = 0; r < prison.length; r++) {
+            for (int c = 0; c < prison[r].length; c++) {
+                if (prison[r][c] != '#') {
+                    moves++;
+                }
+            }
+        }
+        moves--;
+        return moves;
     }
 
     public static int workBackwards(int x, int initialPlaced) {
